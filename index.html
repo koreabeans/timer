@@ -3,201 +3,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>디자인과 작품 갤러리</title>
+<title>실기 연습 타이머</title>
 <style>
   :root {
-    --bg: #f4f1ea;
-    --text: #1d1d1b;
-    --accent: #d2452c;
-    --muted: #6f6c66;
-    --line: #dcd7cc;
+    --bg: #15171a;
+    --text: #f2f2f0;
+    --accent: #e8a33d;
+    --muted: #8a8f96;
+    --line: #2c3036;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    line-height: 1.5;
-  }
-  .wrap {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: clamp(24px, 5vw, 64px) clamp(16px, 4vw, 40px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: clamp(12px, 2.5vw, 32px);
+    gap: clamp(12px, 2vh, 24px);
   }
   header {
-    border-bottom: 2px solid var(--text);
-    padding-bottom: clamp(16px, 3vw, 28px);
-    margin-bottom: clamp(16px, 3vw, 28px);
-  }
-  .label {
-    font-size: 14px;
-    color: var(--accent);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-  h1 {
-    font-size: clamp(40px, 8vw, 88px);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    margin: 6px 0 10px;
-  }
-  .intro {
-    font-size: clamp(16px, 2vw, 20px);
-    color: var(--muted);
-  }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: clamp(20px, 3vw, 32px);
-  }
-  .filters button {
-    background: none;
-    border: 1px solid var(--text);
-    color: var(--text);
-    border-radius: 99px;
-    padding: 6px 16px;
-    font-family: inherit;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .filters button.on {
-    background: var(--text);
-    color: var(--bg);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(16px, 2.5vw, 32px);
-  }
-  .card { display: flex; flex-direction: column; gap: 12px; }
-  .card.hide { display: none; }
-  .poster {
-    aspect-ratio: 3 / 4;
-    width: 100%;
-    display: block;
-    border: 1px solid var(--line);
-  }
-  .card h2 {
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .meta {
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 {
+    font-size: clamp(18px, 2.2vw, 30px);
+    font-weight: 700;
+  }
+  .small-btn {
+    background: none;
     color: var(--muted);
-    border-top: 1px solid var(--line);
-    padding-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: clamp(14px, 1.2vw, 18px);
+    font-family: inherit;
+    cursor: pointer;
   }
-  footer {
-    margin-top: clamp(32px, 5vw, 56px);
-    font-size: 13px;
+  .tasks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(8px, 1.2vw, 16px);
+  }
+  .task {
+    background: none;
+    color: var(--text);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(10px, 1.4vw, 18px) 8px;
+    font-family: inherit;
+    font-size: clamp(16px, 2vw, 30px);
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .task span {
+    display: block;
+    font-size: 0.65em;
+    font-weight: 400;
     color: var(--muted);
   }
-  @media (max-width: 860px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
+  .task.on {
+    border-color: var(--accent);
+    color: var(--accent);
   }
-  @media (max-width: 520px) {
-    .grid { grid-template-columns: 1fr; }
+  .task.on span { color: var(--accent); }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .steps {
+    display: flex;
+    gap: clamp(6px, 1vw, 14px);
+    margin-bottom: 1.5vh;
+  }
+  .step {
+    border: 2px solid var(--line);
+    border-radius: 99px;
+    padding: 0.25em 1em;
+    font-size: clamp(14px, 1.8vw, 28px);
+    color: var(--muted);
+  }
+  .step.done { color: var(--line); border-color: var(--line); text-decoration: line-through; }
+  .step.on { border-color: var(--accent); color: var(--bg); background: var(--accent); font-weight: 700; }
+  #stageName {
+    font-size: clamp(30px, 5.5vw, 90px);
+    font-weight: 800;
+    color: var(--accent);
+  }
+  #time {
+    font-size: clamp(90px, 22vw, 400px);
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    margin: 0.5vh 0;
+  }
+  #time.warn { color: var(--accent); }
+  #totalLine {
+    font-size: clamp(16px, 2.2vw, 34px);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #status {
+    font-size: clamp(16px, 2vw, 30px);
+    color: var(--muted);
+    min-height: 1.3em;
+    margin-top: 0.6vh;
+  }
+  #status.end { color: var(--accent); font-weight: 700; }
+  .bar {
+    width: min(90%, 1400px);
+    height: clamp(6px, 1vh, 12px);
+    background: var(--line);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 1.5vh;
+  }
+  #fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: clamp(8px, 1.2vw, 16px);
+  }
+  .controls button {
+    border-radius: 12px;
+    padding: clamp(14px, 2vw, 26px) 8px;
+    font-family: inherit;
+    font-size: clamp(20px, 2.6vw, 40px);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #mainBtn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+  }
+  #resetBtn {
+    background: none;
+    color: var(--text);
+    border: 2px solid var(--line);
+  }
+  @media (max-width: 600px) {
+    .tasks { grid-template-columns: repeat(2, 1fr); }
+    .small-btn { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
   <header>
-    <div class="label">학과 작품 갤러리</div>
-    <h1>디자인과</h1>
-    <p class="intro">생각을 모양과 색으로 옮기는 법을 배우는 곳, 우리 학과 학생들의 작품을 소개합니다.</p>
+    <h1 id="title">미용과 실기 연습 타이머</h1>
+    <button class="small-btn" id="fullBtn">전체 화면</button>
   </header>
 
-  <div class="filters" id="filters">
-    <button class="on" data-g="0">전체</button>
-    <button data-g="1">1학년</button>
-    <button data-g="2">2학년</button>
-    <button data-g="3">3학년</button>
-  </div>
+  <section class="tasks" id="tasks"></section>
 
-  <main class="grid" id="grid"></main>
+  <main>
+    <div class="steps" id="steps"></div>
+    <div id="stageName">준비</div>
+    <div id="time">05:00</div>
+    <div id="totalLine">전체 남은 시간 40:00</div>
+    <div id="status">시작을 누르세요</div>
+    <div class="bar"><div id="fill"></div></div>
+  </main>
 
-  <footer>작품은 모두 가상의 예시입니다.</footer>
-</div>
+  <section class="controls">
+    <button id="mainBtn">시작</button>
+    <button id="resetBtn">처음부터</button>
+  </section>
 
 <script>
-  var P = "#f4f1ea", K = "#1d1d1b", A = "#d2452c", G = "#b9b3a7";
-
-  // 포스터마다 색과 도형으로 그린 그림 (가로 300, 세로 400)
-  var WORKS = [
-    { title: "둥근 아침", field: "시각디자인", grade: 1, bg: A,
-      art: '<circle cx="150" cy="170" r="95" fill="' + P + '"/><rect x="0" y="265" width="300" height="135" fill="' + K + '"/>' },
-    { title: "선의 리듬", field: "타이포그래피", grade: 2, bg: P,
-      art: lines() + '<rect x="40" y="300" width="220" height="14" fill="' + A + '"/>' },
-    { title: "세 개의 창", field: "편집디자인", grade: 3, bg: K,
-      art: '<rect x="40" y="50" width="100" height="140" fill="' + P + '"/><rect x="160" y="50" width="100" height="140" fill="' + A + '"/><rect x="40" y="210" width="220" height="140" fill="' + G + '"/>' },
-    { title: "기울어진 도시", field: "일러스트레이션", grade: 2, bg: G,
-      art: '<g transform="rotate(-12 150 220)"><rect x="50" y="160" width="50" height="200" fill="' + K + '"/><rect x="110" y="110" width="50" height="250" fill="' + A + '"/><rect x="170" y="190" width="50" height="170" fill="' + K + '"/></g><circle cx="230" cy="70" r="26" fill="' + P + '"/>' },
-    { title: "작은 상자", field: "패키지디자인", grade: 1, bg: P,
-      art: '<polygon points="150,80 250,130 150,180 50,130" fill="' + A + '"/><polygon points="50,130 150,180 150,320 50,270" fill="' + K + '"/><polygon points="250,130 150,180 150,320 250,270" fill="' + G + '"/>' },
-    { title: "점과 점 사이", field: "브랜딩", grade: 3, bg: A,
-      art: dots() },
-    { title: "물결 연습", field: "시각디자인", grade: 1, bg: K,
-      art: waves() },
-    { title: "반쪽 달", field: "일러스트레이션", grade: 3, bg: P,
-      art: '<circle cx="150" cy="180" r="110" fill="' + K + '"/><path d="M150 70 A110 110 0 0 1 150 290 Z" fill="' + A + '"/><rect x="40" y="330" width="80" height="10" fill="' + K + '"/>' },
-    { title: "모서리의 말", field: "타이포그래피", grade: 2, bg: G,
-      art: '<polygon points="0,0 300,0 0,300" fill="' + K + '"/><polygon points="300,400 300,180 80,400" fill="' + A + '"/><rect x="190" y="60" width="70" height="70" fill="' + P + '"/>' }
+  var TASKS = [
+    { name: "커트", min: 40 },
+    { name: "피부 관리", min: 35 },
+    { name: "네일", min: 35 },
+    { name: "메이크업", min: 40 }
   ];
+  var MIN = 60 * 1000;
 
-  function lines() {
-    var s = "";
-    for (var i = 0; i < 9; i++) {
-      var w = 60 + ((i * 47) % 180);
-      s += '<rect x="40" y="' + (50 + i * 26) + '" width="' + w + '" height="12" fill="' + K + '"/>';
-    }
-    return s;
-  }
-  function dots() {
-    var s = "";
-    for (var r = 0; r < 6; r++) for (var c = 0; c < 5; c++) {
-      var big = (r + c) % 4 === 0;
-      s += '<circle cx="' + (50 + c * 50) + '" cy="' + (70 + r * 52) + '" r="' + (big ? 18 : 8) + '" fill="' + (big ? K : P) + '"/>';
-    }
-    return s;
-  }
-  function waves() {
-    var s = "";
-    for (var i = 0; i < 6; i++) {
-      var y = 90 + i * 45;
-      s += '<path d="M0 ' + y + ' Q 37 ' + (y - 30) + ' 75 ' + y + ' T 150 ' + y + ' T 225 ' + y + ' T 300 ' + y + '" fill="none" stroke="' + (i === 2 ? A : P) + '" stroke-width="' + (i === 2 ? 10 : 4) + '"/>';
-    }
-    return s;
-  }
+  var current = 0;
+  var total, remain, stages;
+  var running = false;
+  var endAt = 0;
+  var timer = null;
+  var lastStage = 0;
 
-  var grid = document.getElementById("grid");
-  WORKS.forEach(function (w) {
-    var card = document.createElement("article");
-    card.className = "card";
-    card.setAttribute("data-grade", w.grade);
-    card.innerHTML =
-      '<svg class="poster" viewBox="0 0 300 400" role="img" aria-label="' + w.title + ' 포스터">' +
-        '<rect width="300" height="400" fill="' + w.bg + '"/>' + w.art +
-      '</svg>' +
-      '<h2>' + w.title + '</h2>' +
-      '<div class="meta"><span>' + w.field + '</span><span>' + w.grade + '학년</span></div>';
-    grid.appendChild(card);
+  var tasksEl = document.getElementById("tasks");
+  var stepsEl = document.getElementById("steps");
+  var titleEl = document.getElementById("title");
+  var stageEl = document.getElementById("stageName");
+  var timeEl = document.getElementById("time");
+  var totalEl = document.getElementById("totalLine");
+  var statusEl = document.getElementById("status");
+  var fillEl = document.getElementById("fill");
+  var mainBtn = document.getElementById("mainBtn");
+  var resetBtn = document.getElementById("resetBtn");
+
+  TASKS.forEach(function (t, i) {
+    var b = document.createElement("button");
+    b.className = "task";
+    b.innerHTML = t.name + "<span>" + t.min + "분</span>";
+    b.onclick = function () { selectTask(i); };
+    tasksEl.appendChild(b);
   });
 
-  var filterBtns = document.querySelectorAll("#filters button");
-  filterBtns.forEach(function (b) {
-    b.onclick = function () {
-      var g = b.getAttribute("data-g");
-      filterBtns.forEach(function (x) { x.classList.toggle("on", x === b); });
-      document.querySelectorAll(".card").forEach(function (c) {
-        c.classList.toggle("hide", g !== "0" && c.getAttribute("data-grade") !== g);
-      });
-    };
+  function setup(i) {
+    current = i;
+    var m = TASKS[i].min;
+    stages = [
+      { name: "준비", ms: 5 * MIN },
+      { name: "시술", ms: (m - 10) * MIN },
+      { name: "마무리", ms: 5 * MIN }
+    ];
+    total = m * MIN;
+    remain = total;
+    lastStage = 0;
+    stepsEl.innerHTML = "";
+    stages.forEach(function (s) {
+      var d = document.createElement("div");
+      d.className = "step";
+      d.textContent = s.name + " " + (s.ms / MIN) + "분";
+      stepsEl.appendChild(d);
+    });
+  }
+
+  // 지금 단계 번호와 그 단계의 남은 시간
+  function stageInfo() {
+    var elapsed = total - remain;
+    var acc = 0;
+    for (var i = 0; i < stages.length; i++) {
+      acc += stages[i].ms;
+      if (elapsed < acc) return { idx: i, left: acc - elapsed };
+    }
+    return { idx: stages.length - 1, left: 0 };
+  }
+
+  function selectTask(i) {
+    if (running && !confirm("진행 중인 타이머를 멈추고 과제를 바꿀까요?")) return;
+    stop();
+    setup(i);
+    setStatus("시작을 누르세요");
+    draw();
+  }
+
+  function setStatus(text, end) {
+    statusEl.textContent = text;
+    statusEl.className = end ? "end" : "";
+  }
+
+  function fmt(ms) {
+    var s = Math.ceil(ms / 1000);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function draw() {
+    var info = stageInfo();
+    var st = stages[info.idx];
+    titleEl.textContent = TASKS[current].name + " 실기 연습";
+    stageEl.textContent = remain <= 0 ? "종료" : st.name;
+    timeEl.textContent = fmt(info.left);
+    timeEl.className = info.left <= MIN && info.left > 0 ? "warn" : "";
+    totalEl.textContent = "전체 남은 시간 " + fmt(remain);
+    fillEl.style.width = (info.left / st.ms * 100) + "%";
+
+    var steps = stepsEl.children;
+    for (var i = 0; i < steps.length; i++) {
+      var c = "step";
+      if (remain <= 0 || i < info.idx) c += " done";
+      else if (i === info.idx) c += " on";
+      steps[i].className = c;
+    }
+    var btns = tasksEl.children;
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].className = "task" + (j === current ? " on" : "");
+    }
+    if (remain <= 0) mainBtn.textContent = "다시 시작";
+    else mainBtn.textContent = running ? "일시정지" : (remain < total ? "이어서 시작" : "시작");
+  }
+
+  function tick() {
+    remain = Math.max(0, endAt - Date.now());
+    if (remain <= 0) {
+      stop();
+      setStatus("시간 종료", true);
+      beep(3, 0.4);
+    } else {
+      var idx = stageInfo().idx;
+      if (idx !== lastStage) {
+        lastStage = idx;
+        beep(2, 0.15);
+        setStatus(stages[idx].name + " 단계로 넘어갔습니다");
+      }
+    }
+    draw();
+  }
+
+  function start() {
+    if (remain <= 0) setup(current);
+    running = true;
+    lastStage = stageInfo().idx;
+    endAt = Date.now() + remain;
+    setStatus("진행 중");
+    timer = setInterval(tick, 200);
+    draw();
+  }
+
+  function stop() {
+    running = false;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  mainBtn.onclick = function () {
+    if (running) {
+      stop();
+      remain = Math.max(0, endAt - Date.now());
+      setStatus("일시정지됨");
+      draw();
+    } else {
+      start();
+    }
+  };
+
+  resetBtn.onclick = function () {
+    stop();
+    setup(current);
+    setStatus("시작을 누르세요");
+    draw();
+  };
+
+  document.getElementById("fullBtn").onclick = function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  };
+
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); mainBtn.click(); }
   });
+
+  var audio = null;
+  function beep(times, len) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      for (var i = 0; i < times; i++) {
+        var o = audio.createOscillator();
+        var g = audio.createGain();
+        o.frequency.value = 880;
+        o.connect(g); g.connect(audio.destination);
+        var t = audio.currentTime + i * (len + 0.15);
+        g.gain.setValueAtTime(0.3, t);
+        g.gain.setValueAtTime(0, t + len);
+        o.start(t); o.stop(t + len + 0.05);
+      }
+    } catch (err) {}
+  }
+
+  setup(0);
+  draw();
 </script>
 </body>
 </html>
