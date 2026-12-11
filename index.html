@@ -3,543 +3,358 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>술기 짝 점검표</title>
+<title>오늘의 할 일</title>
 <style>
   :root {
-    --bg: #f6f5f2;
-    --text: #1d2430;
-    --accent: #2a6f6b;
-    --muted: #6b7280;
-    --line: #d9d7d1;
-    --card: #ffffff;
+    --bg: #f4f1ea;
+    --card: #fffdf8;
+    --text: #22252a;
+    --accent: #b4532a;
+    --muted: #7a7469;
+    --line: #e4ded2;
+    --soft: #efe9de;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     line-height: 1.5;
+    min-height: 100vh;
   }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 28px; }
-  header { margin-bottom: 14px; }
-  .sub { font-size: 14px; color: var(--muted); }
-  h1 { font-size: 24px; font-weight: 700; margin: 2px 0 6px; }
-  .guide { font-size: 15px; color: var(--muted); }
-  .hidden { display: none !important; }
+  button, input { font-family: inherit; color: var(--text); }
+  button { cursor: pointer; }
 
-  button, select, input, textarea { font-family: inherit; color: var(--text); }
-  button {
-    font-size: 17px;
-    font-weight: 700;
-    padding: 14px 8px;
-    border-radius: 10px;
-    border: 2px solid var(--line);
+  .page {
+    max-width: 1040px; margin: 0 auto;
+    padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 40px);
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: clamp(20px, 3vw, 40px);
+    align-items: start;
+  }
+  .panel {
     background: var(--card);
-    cursor: pointer;
-  }
-  .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .small { font-size: 15px; padding: 10px 12px; }
-
-  /* 술기 고르기 */
-  .picker { display: flex; gap: 8px; margin-bottom: 8px; }
-  .picker select {
-    flex: 1; min-width: 0;
-    font-size: 17px; font-weight: 700;
-    padding: 10px; border-radius: 10px;
-    border: 2px solid var(--line); background: var(--card);
-  }
-  .picker-sub { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; }
-  .link-btn {
-    background: none; border: none; padding: 4px 6px;
-    font-size: 14px; font-weight: 400; color: var(--muted); text-decoration: underline;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(20px, 3vw, 32px);
+    box-shadow: 0 1px 2px rgba(34, 37, 42, .04), 0 8px 24px rgba(34, 37, 42, .05);
   }
 
-  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .roles div {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 10px; font-size: 14px; color: var(--muted);
-  }
-  .roles strong { display: block; font-size: 18px; color: var(--text); }
+  /* 시계 */
+  .clock-panel { text-align: center; position: sticky; top: 32px; }
+  .eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+  #clock { width: 100%; max-width: 280px; height: auto; display: block; margin: 18px auto 20px; }
+  .date { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .digital { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .divider { height: 1px; background: var(--line); margin: 22px 0 18px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--soft); border-radius: 14px; padding: 12px 8px; }
+  .stat strong { display: block; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .stat.left strong { color: var(--accent); }
 
-  .progress {
-    position: sticky; top: 0; z-index: 1;
-    background: var(--bg);
-    padding: 10px 0;
+  /* 할 일 */
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 6px; }
+  h1 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+  .pct { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; margin: 12px 0 22px; }
+  #fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .4s ease; }
+
+  form {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 6px;
+  }
+  form:focus-within { border-color: var(--accent); }
+  #newText {
+    flex: 1; min-width: 0; font-size: 17px; padding: 10px 12px;
+    border: none; background: none;
+  }
+  #newText:focus { outline: none; }
+  .add {
+    font-size: 16px; font-weight: 700; padding: 10px 20px;
+    border: none; border-radius: 12px; background: var(--text); color: var(--card);
+    white-space: nowrap;
+  }
+
+  .filters { display: inline-flex; gap: 4px; background: var(--soft); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .filter {
+    font-size: 14px; font-weight: 700; padding: 7px 16px;
+    border: none; border-radius: 9px; background: none; color: var(--muted);
+  }
+  .filter.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(34, 37, 42, .08); }
+
+  ul { list-style: none; }
+  .item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 4px;
     border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: none; }
+  .check {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #cfc7b8; background: none; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s, border-color .15s;
+  }
+  .check:hover { border-color: var(--accent); }
+  .check svg { width: 14px; height: 14px; opacity: 0; }
+  .item.done .check { background: var(--accent); border-color: var(--accent); }
+  .item.done .check svg { opacity: 1; }
+  .text { flex: 1; min-width: 0; font-size: 17px; word-break: break-all; cursor: text; }
+  .item.done .text { color: var(--muted); text-decoration: line-through; text-decoration-color: #cfc7b8; }
+  .edit-input {
+    flex: 1; min-width: 0; font-size: 17px; padding: 6px 10px;
+    border: 1px solid var(--accent); border-radius: 8px; background: var(--card);
+  }
+  .edit-input:focus { outline: none; }
+  .del {
+    flex: none; font-size: 13px; padding: 6px 10px; border-radius: 8px;
+    border: none; background: none; color: var(--muted); opacity: .55;
+  }
+  .item:hover .del, .del:focus { opacity: 1; }
+  .del:hover { background: var(--soft); }
+  #empty { text-align: center; color: var(--muted); font-size: 15px; padding: 36px 0; }
+
+  .bottom {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 15px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
   }
-  .progress b { color: var(--accent); }
-  #liveTime { font-variant-numeric: tabular-nums; }
+  .hint { font-size: 13px; color: var(--muted); }
+  .link-btn { background: none; border: none; font-size: 13px; color: var(--muted); text-decoration: underline; padding: 4px; }
 
-  ol { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-  .step {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
+  @media (max-width: 820px) {
+    .page { grid-template-columns: 1fr; }
+    .clock-panel { position: static; display: grid; grid-template-columns: 150px 1fr; gap: 6px 20px; align-items: center; text-align: left; }
+    .clock-panel .eyebrow { grid-column: 1 / -1; }
+    #clock { margin: 6px 0; max-width: 150px; grid-row: span 2; }
+    .clock-panel .divider { display: none; }
+    .date { font-size: 20px; }
+    .stat-row { grid-column: 2; }
+    .stat { padding: 8px 6px; text-align: center; }
+    .stat strong { font-size: 22px; }
   }
-  .step.done { border-left-color: var(--accent); }
-  .step.miss { border-left-color: var(--text); }
-  .step-title { display: flex; gap: 10px; align-items: baseline; margin-bottom: 12px; }
-  .num { font-size: 15px; font-weight: 700; color: var(--muted); min-width: 1.6em; }
-  .name { font-size: 18px; font-weight: 700; }
-  .pic { background: var(--bg); border-radius: 10px; padding: 6px; margin-bottom: 12px; }
-  .pic svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto; }
-  .ar { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
-  .choices, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .yes.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .no.on { background: var(--text); border-color: var(--text); color: #fff; }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 12px;
+  @media (max-width: 420px) {
+    .clock-panel { grid-template-columns: 120px 1fr; gap: 6px 14px; }
+    #clock { max-width: 120px; }
+    .date { font-size: 17px; }
   }
-  .card h2 { font-size: 17px; margin-bottom: 8px; }
-  .big { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .note { font-size: 14px; color: var(--muted); }
-  .score { font-size: 16px; margin-bottom: 6px; }
-  .score b { color: var(--accent); }
-  #missList { margin-left: 20px; font-size: 17px; }
-  #missList li { padding: 2px 0; }
-  #allDone { font-size: 16px; color: var(--accent); font-weight: 700; }
-  .back { display: block; margin: 14px auto 0; }
-
-  /* 술기 적어 넣기 */
-  label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-  .field { margin-bottom: 16px; }
-  .field input, .field textarea {
-    width: 100%; font-size: 17px; padding: 10px 12px;
-    border: 2px solid var(--line); border-radius: 10px; background: var(--card);
-  }
-  .field textarea { min-height: 220px; line-height: 1.6; resize: vertical; }
-  .field input:focus, .field textarea:focus, .picker select:focus { outline: none; border-color: var(--accent); }
-  .help { font-size: 14px; color: var(--muted); margin-top: 4px; }
-  #formError { color: var(--accent); font-weight: 700; font-size: 15px; min-height: 1.5em; margin-bottom: 8px; }
-
-  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#2a6f6b"/>
-    </marker>
-    <g id="hp">
-      <rect x="-18" y="-30" width="8" height="38" rx="4"/>
-      <rect x="-8.5" y="-36" width="8" height="44" rx="4"/>
-      <rect x="1" y="-32" width="8" height="40" rx="4"/>
-      <rect x="10.5" y="-22" width="8" height="30" rx="4"/>
-      <rect x="-4.5" y="-30" width="9" height="32" rx="4.5" transform="translate(-16,24) rotate(-45)"/>
-      <rect x="-18" y="-2" width="36.5" height="38" rx="11"/>
-      <rect x="-13" y="30" width="26" height="20" rx="3"/>
-    </g>
-    <g id="hand">
-      <use href="#hp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
-      <use href="#hp" fill="#fff"/>
-    </g>
-    <g id="f2p">
-      <rect x="-18" y="-30" width="8" height="38" rx="4"/>
-      <rect x="1" y="-32" width="8" height="40" rx="4"/>
-    </g>
-    <g id="f2">
-      <use href="#f2p" fill="#1d2430" stroke="#1d2430" stroke-width="5"/>
-      <use href="#f2p" fill="#fff"/>
-    </g>
-    <g id="fp">
-      <rect x="-18" y="-8" width="36" height="34" rx="10"/>
-      <circle cx="-13.5" cy="-8" r="4.6"/><circle cx="-4.5" cy="-10" r="4.6"/>
-      <circle cx="4.5" cy="-9" r="4.6"/><circle cx="13.5" cy="-6" r="4.4"/>
-      <rect x="-13" y="22" width="26" height="20" rx="3"/>
-    </g>
-    <g id="fist">
-      <use href="#fp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
-      <use href="#fp" fill="#fff"/>
-      <path d="M-9 -9 v10 M0 -10 v10 M9 -8 v10" stroke="#1d2430" stroke-width="1.8"/>
-    </g>
-    <g id="tp">
-      <rect x="-3.2" y="-44" width="6.4" height="46" rx="3.2" transform="rotate(-14)"/>
-      <rect x="-3.2" y="-46" width="6.4" height="48" rx="3.2" transform="rotate(-5)"/>
-      <rect x="-3.2" y="-46" width="6.4" height="48" rx="3.2" transform="rotate(5)"/>
-      <rect x="-3.2" y="-42" width="6.4" height="44" rx="3.2" transform="rotate(14)"/>
-      <rect x="-13" y="-72" width="26" height="36" rx="9"/>
-    </g>
-    <g id="tips">
-      <use href="#tp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
-      <use href="#tp" fill="#fff"/>
-    </g>
-  </defs>
-</svg>
+<div class="page">
 
-<div class="wrap">
-  <header>
-    <div class="sub">보건간호과 술기 짝 점검표</div>
-    <h1 id="title">손 씻기</h1>
-    <p class="guide" id="guide"></p>
-  </header>
-
-  <!-- 점검·결과 공통 -->
-  <section id="mainView">
-    <div class="picker">
-      <select id="skillSelect" aria-label="술기 고르기"></select>
-      <button class="primary small" id="newBtn">새 술기</button>
+  <aside class="panel clock-panel">
+    <div class="eyebrow">지금 시각</div>
+    <svg id="clock" viewBox="0 0 200 200" role="img" aria-label="아날로그 시계">
+      <circle cx="100" cy="100" r="96" fill="#efe9de"/>
+      <circle cx="100" cy="100" r="86" fill="#fffdf8" stroke="#e4ded2" stroke-width="1"/>
+      <g id="ticks"></g>
+      <g font-size="15" font-weight="700" fill="#22252a" text-anchor="middle" dominant-baseline="central">
+        <text x="100" y="34">12</text>
+        <text x="166" y="100">3</text>
+        <text x="100" y="166">6</text>
+        <text x="34" y="100">9</text>
+      </g>
+      <line id="hourHand" x1="100" y1="112" x2="100" y2="58" stroke="#22252a" stroke-width="6" stroke-linecap="round"/>
+      <line id="minHand" x1="100" y1="116" x2="100" y2="34" stroke="#22252a" stroke-width="4" stroke-linecap="round"/>
+      <line id="secHand" x1="100" y1="122" x2="100" y2="28" stroke="#b4532a" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="5" fill="#b4532a"/>
+      <circle cx="100" cy="100" r="2" fill="#fffdf8"/>
+    </svg>
+    <div>
+      <div class="date" id="date"></div>
+      <div class="digital" id="digital"></div>
     </div>
-    <div class="picker-sub">
-      <button class="link-btn" id="editBtn">이 술기 고치기</button>
-      <button class="link-btn" id="deleteBtn">이 술기 지우기</button>
+    <div class="divider"></div>
+    <div class="stat-row">
+      <div class="stat left"><strong id="leftN">0</strong><span>남은 일</span></div>
+      <div class="stat"><strong id="doneN">0</strong><span>한 일</span></div>
+    </div>
+  </aside>
+
+  <main class="panel">
+    <div class="head">
+      <h1>오늘의 할 일</h1>
+      <span class="pct" id="pct">0% 완료</span>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+
+    <form id="addForm">
+      <input id="newText" type="text" maxlength="100" placeholder="할 일을 적으세요" autocomplete="off" aria-label="새 할 일">
+      <button class="add" type="submit">추가</button>
+    </form>
+
+    <div class="filters">
+      <button class="filter on" data-f="all">전체</button>
+      <button class="filter" data-f="todo">할 일</button>
+      <button class="filter" data-f="done">한 일</button>
     </div>
 
-    <div class="roles">
-      <div>하는 사람<strong id="doer">짝 1</strong></div>
-      <div>점검하는 사람<strong id="checker">짝 2</strong></div>
-    </div>
+    <ul id="list"></ul>
+    <p id="empty"></p>
 
-    <!-- 점검 화면 -->
-    <div id="checkView">
-      <div class="progress">
-        <span>점검한 단계 <b id="checked">0</b> / <span id="totalSteps">0</span></span>
-        <span id="liveTime">00:00</span>
-      </div>
-      <ol id="steps"></ol>
+    <div class="bottom">
+      <span class="hint">글자를 누르면 고칠 수 있습니다</span>
+      <button class="link-btn" id="clearDone">한 일 모두 지우기</button>
     </div>
+  </main>
 
-    <!-- 결과 화면 -->
-    <div id="resultView" class="hidden">
-      <div class="card">
-        <h2>빠뜨린 단계</h2>
-        <p class="score">했음 <b id="yesCount">0</b>개, 빠뜨림 <b id="noCount">0</b>개</p>
-        <p id="allDone" class="hidden"></p>
-        <ul id="missList"></ul>
-      </div>
-
-      <div class="card">
-        <h2>걸린 시간</h2>
-        <div class="big" id="totalTime">00:00</div>
-        <p class="note">첫 단계를 점검한 때부터 마지막 단계를 점검한 때까지</p>
-      </div>
-
-      <div class="card" id="questionCard">
-        <h2 id="questionText"></h2>
-        <div class="actions">
-          <button class="yes" id="qYes">예</button>
-          <button class="no" id="qNo">아니요</button>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="againBtn">다시 하기</button>
-        <button class="primary" id="swapBtn">역할 바꾸기</button>
-      </div>
-      <button class="link-btn back" id="backBtn">점검표로 돌아가 고치기</button>
-    </div>
-  </section>
-
-  <!-- 술기 적어 넣기 화면 -->
-  <section id="formView" class="hidden">
-    <div class="field">
-      <label for="fName">술기 이름</label>
-      <input id="fName" type="text" maxlength="30" placeholder="예: 활력징후 측정">
-    </div>
-    <div class="field">
-      <label for="fSteps">단계 (한 줄에 한 단계씩)</label>
-      <textarea id="fSteps" placeholder="예:&#10;손 위생을 한다&#10;대상자를 확인한다&#10;절차를 설명한다"></textarea>
-      <p class="help">줄을 바꾸면 다음 단계가 됩니다. 최대 30단계까지 적을 수 있습니다.</p>
-    </div>
-    <div class="field">
-      <label for="fQuestion">결과 화면 확인 질문 (적지 않아도 됩니다)</label>
-      <input id="fQuestion" type="text" maxlength="60" placeholder="예: 30초 이상 문질렀나요?">
-      <p class="help">결과 화면에서 예·아니요로 답하는 질문입니다.</p>
-    </div>
-    <p id="formError"></p>
-    <div class="actions">
-      <button id="cancelBtn">취소</button>
-      <button class="primary" id="saveBtn">저장</button>
-    </div>
-  </section>
 </div>
 
-<footer>단계는 학과 기준에 맞게 바꿔 쓰세요</footer>
-
 <script>
-  var KEY = "skill-pair-check-v1";
-  var DEFAULT_SKILL = {
-    id: "handwash",
-    name: "손 씻기",
-    steps: [
-      "손바닥과 손바닥",
-      "손등과 손바닥",
-      "손바닥을 마주 대고 손깍지",
-      "손가락을 마주 잡고",
-      "엄지손가락",
-      "손톱 밑"
-    ],
-    question: "30초 이상 문질렀나요?"
-  };
+  /* ---------- 시계 ---------- */
+  (function () {
+    var ticks = document.getElementById("ticks");
+    var svgNS = "http://www.w3.org/2000/svg";
+    for (var i = 0; i < 60; i++) {
+      if (i % 15 === 0) continue;
+      var big = i % 5 === 0;
+      var l = document.createElementNS(svgNS, "line");
+      l.setAttribute("x1", 100); l.setAttribute("x2", 100);
+      l.setAttribute("y1", 20); l.setAttribute("y2", big ? 29 : 24);
+      l.setAttribute("stroke", big ? "#22252a" : "#cfc7b8");
+      l.setAttribute("stroke-width", big ? 2.5 : 1.2);
+      l.setAttribute("stroke-linecap", "round");
+      l.setAttribute("transform", "rotate(" + i * 6 + " 100 100)");
+      ticks.appendChild(l);
+    }
+  })();
 
-  /* 손 씻기 단계 그림: 단계 이름이 같으면 그림이 나옵니다 */
-  var A2 = ' class="ar" marker-start="url(#ah)" marker-end="url(#ah)"';
-  var A1 = ' class="ar" marker-end="url(#ah)"';
-  var PICS = {
-    "손바닥과 손바닥":
-      '<use href="#hand" transform="translate(66,48) rotate(-6) scale(.9)"/>' +
-      '<use href="#hand" transform="translate(94,52) rotate(6) scale(-.9,.9)"/>' +
-      '<path d="M44 103 H116"' + A2 + '/>',
-    "손등과 손바닥":
-      '<use href="#hand" transform="translate(84,52) scale(-.9,.9)"/>' +
-      '<use href="#hand" transform="translate(72,44) rotate(-28) scale(.9)"/>' +
-      '<path d="M140 28 V82"' + A2 + '/>',
-    "손바닥을 마주 대고 손깍지":
-      '<use href="#hand" transform="translate(76,48) scale(.9)"/>' +
-      '<use href="#hand" transform="translate(84,48) scale(-.9,.9)"/>' +
-      '<use href="#f2" transform="translate(76,48) scale(.9)"/>' +
-      '<path d="M46 103 H114"' + A2 + '/>',
-    "손가락을 마주 잡고":
-      '<use href="#fist" transform="translate(80,62) scale(.85)"/>' +
-      '<use href="#fist" transform="translate(84,38) rotate(180) scale(.85)"/>' +
-      '<path d="M126 32 A 24 24 0 0 1 126 80"' + A1 + '/>',
-    "엄지손가락":
-      '<use href="#hand" transform="translate(98,48) scale(.9)"/>' +
-      '<use href="#fist" transform="translate(68,62) rotate(45) scale(.72)"/>' +
-      '<path d="M44 30 A 30 30 0 0 0 40 86"' + A1 + '/>',
-    "손톱 밑":
-      '<use href="#hand" transform="translate(66,50) scale(.9)"/>' +
-      '<use href="#tips" transform="translate(70,66) rotate(35) scale(.8)"/>' +
-      '<path d="M132 76 A 14 14 0 1 1 118 62"' + A1 + '/>'
-  };
+  var DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tickClock() {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes(), s = d.getSeconds(), ms = d.getMilliseconds();
+    var sec = s + ms / 1000;
+    document.getElementById("secHand").setAttribute("transform", "rotate(" + sec * 6 + " 100 100)");
+    document.getElementById("minHand").setAttribute("transform", "rotate(" + (m + sec / 60) * 6 + " 100 100)");
+    document.getElementById("hourHand").setAttribute("transform", "rotate(" + ((h % 12) + m / 60) * 30 + " 100 100)");
+    document.getElementById("date").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DAYS[d.getDay()] + "요일";
+    document.getElementById("digital").textContent = (h < 12 ? "오전 " : "오후 ") + ((h % 12) || 12) + ":" + pad(m) + ":" + pad(s);
+  }
+  tickClock();
+  setInterval(tickClock, 1000 / 4);
 
+  /* ---------- 할 일 ---------- */
+  var KEY = "todo-list-v1";
+  var todos = load();
+  var filter = "all";
   var $ = function (id) { return document.getElementById(id); };
-  var store = load();
-  var skill, marks, startAt, endAt, answer, ticker = null, swapped = false, editingId = null;
 
   function load() {
     try {
-      var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.skills && s.skills.length) return s;
+      var t = JSON.parse(localStorage.getItem(KEY));
+      if (Array.isArray(t)) return t;
     } catch (e) {}
-    return { skills: [DEFAULT_SKILL], current: "handwash" };
+    return [
+      { id: 1, text: "실습실 소모품 수량 확인하기", done: false },
+      { id: 2, text: "다음 주 실기 평가 기준표 출력하기", done: false },
+      { id: 3, text: "학년 협의회 자료 올리기", done: true }
+    ];
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
-  }
-  function findSkill(id) {
-    for (var i = 0; i < store.skills.length; i++) if (store.skills[i].id === id) return store.skills[i];
-    return store.skills[0];
+    try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch (e) {}
   }
 
-  function fmt(ms) {
-    var sec = Math.floor(ms / 1000);
-    var m = Math.floor(sec / 60), s = sec % 60;
-    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-  }
-
-  /* ---------- 술기 목록 ---------- */
-  function renderPicker() {
-    var sel = $("skillSelect");
-    sel.innerHTML = "";
-    store.skills.forEach(function (s) {
-      var o = document.createElement("option");
-      o.value = s.id;
-      o.textContent = s.name + " (" + s.steps.length + "단계)";
-      sel.appendChild(o);
-    });
-    sel.value = skill.id;
-    $("deleteBtn").classList.toggle("hidden", store.skills.length < 2);
-  }
-
-  function useSkill(id) {
-    skill = findSkill(id);
-    store.current = skill.id;
-    save();
-    renderPicker();
-    buildSteps();
-    resetAll();
-  }
-
-  $("skillSelect").onchange = function () { useSkill(this.value); };
-
-  /* ---------- 점검표 ---------- */
-  function buildSteps() {
-    var list = $("steps");
+  function render() {
+    var list = $("list");
     list.innerHTML = "";
-    skill.steps.forEach(function (name, i) {
+    var shown = todos.filter(function (t) {
+      return filter === "all" || (filter === "done" ? t.done : !t.done);
+    });
+
+    shown.forEach(function (t) {
       var li = document.createElement("li");
-      li.className = "step";
-      var title = document.createElement("div");
-      title.className = "step-title";
-      var num = document.createElement("span");
-      num.className = "num"; num.textContent = i + 1;
-      var nm = document.createElement("span");
-      nm.className = "name"; nm.textContent = name;
-      title.appendChild(num); title.appendChild(nm);
-      var ch = document.createElement("div");
-      ch.className = "choices";
-      [["yes", "했음"], ["no", "빠뜨림"]].forEach(function (pair) {
-        var b = document.createElement("button");
-        b.className = pair[0];
-        b.textContent = pair[1];
-        b.onclick = function () { mark(i, pair[0]); };
-        ch.appendChild(b);
-      });
-      li.appendChild(title);
-      if (PICS[name]) {
-        var pic = document.createElement("div");
-        pic.className = "pic";
-        pic.innerHTML = '<svg viewBox="0 0 160 110" role="img" aria-label="' + name + ' 그림">' + PICS[name] + '</svg>';
-        li.appendChild(pic);
-      }
-      li.appendChild(ch);
+      li.className = "item" + (t.done ? " done" : "");
+
+      var check = document.createElement("button");
+      check.className = "check";
+      check.setAttribute("aria-label", t.done ? "안 한 일로 바꾸기" : "한 일로 표시하기");
+      check.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4.5" fill="none" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      check.onclick = function () { t.done = !t.done; save(); render(); };
+
+      var text = document.createElement("span");
+      text.className = "text";
+      text.textContent = t.text;
+      text.onclick = function () { startEdit(li, text, t); };
+
+      var del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "지우기";
+      del.onclick = function () {
+        todos = todos.filter(function (x) { return x.id !== t.id; });
+        save(); render();
+      };
+
+      li.appendChild(check); li.appendChild(text); li.appendChild(del);
       list.appendChild(li);
     });
-    $("title").textContent = skill.name;
-    $("totalSteps").textContent = skill.steps.length;
+
+    var left = todos.filter(function (t) { return !t.done; }).length;
+    var doneN = todos.length - left;
+    var pct = todos.length ? Math.round(doneN / todos.length * 100) : 0;
+    $("leftN").textContent = left;
+    $("doneN").textContent = doneN;
+    $("pct").textContent = pct + "% 완료";
+    $("fill").style.width = pct + "%";
+
+    var empty = $("empty");
+    empty.style.display = shown.length ? "none" : "block";
+    empty.textContent = todos.length === 0 ? "할 일이 없습니다. 위에 적고 추가를 누르세요." :
+      filter === "done" ? "아직 한 일이 없습니다." : "남은 할 일이 없습니다.";
+    $("clearDone").style.visibility = doneN ? "visible" : "hidden";
   }
 
-  function mark(i, v) {
-    if (startAt === null) {
-      startAt = Date.now();
-      ticker = setInterval(function () { $("liveTime").textContent = fmt(Date.now() - startAt); }, 500);
+  function startEdit(li, span, t) {
+    var input = document.createElement("input");
+    input.className = "edit-input";
+    input.value = t.text;
+    input.maxLength = 100;
+    li.replaceChild(input, span);
+    input.focus();
+    var finished = false;
+    function finish(keep) {
+      if (finished) return;
+      finished = true;
+      var v = input.value.trim();
+      if (keep && v) { t.text = v; save(); }
+      render();
     }
-    marks[i] = marks[i] === v ? null : v;
-    renderChecklist();
-    if (marks.every(function (m) { return m !== null; })) {
-      endAt = Date.now();
-      setTimeout(showResult, 250);
-    }
+    input.onblur = function () { finish(true); };
+    input.onkeydown = function (e) {
+      if (e.key === "Enter") finish(true);
+      if (e.key === "Escape") finish(false);
+    };
   }
 
-  function renderChecklist() {
-    var n = 0, items = $("steps").children;
-    marks.forEach(function (m, i) {
-      if (m) n++;
-      items[i].classList.toggle("done", m === "yes");
-      items[i].classList.toggle("miss", m === "no");
-      items[i].querySelector(".yes").classList.toggle("on", m === "yes");
-      items[i].querySelector(".no").classList.toggle("on", m === "no");
+  $("addForm").onsubmit = function (e) {
+    e.preventDefault();
+    var v = $("newText").value.trim();
+    if (!v) return;
+    todos.unshift({ id: Date.now(), text: v, done: false });
+    $("newText").value = "";
+    if (filter === "done") setFilter("all");
+    save(); render();
+  };
+
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll(".filter").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.f === f);
     });
-    $("checked").textContent = n;
+    render();
   }
+  document.querySelectorAll(".filter").forEach(function (b) {
+    b.onclick = function () { setFilter(b.dataset.f); };
+  });
 
-  /* ---------- 결과 ---------- */
-  function showResult() {
-    clearInterval(ticker); ticker = null;
-    var yes = 0, no = 0, ul = $("missList");
-    ul.innerHTML = "";
-    marks.forEach(function (m, i) {
-      if (m === "yes") yes++;
-      else {
-        no++;
-        var li = document.createElement("li");
-        li.textContent = (i + 1) + ". " + skill.steps[i];
-        ul.appendChild(li);
-      }
-    });
-    $("yesCount").textContent = yes;
-    $("noCount").textContent = no;
-    $("allDone").textContent = "빠뜨린 단계 없이 " + skill.steps.length + "단계를 모두 했습니다.";
-    $("allDone").classList.toggle("hidden", no > 0);
-    $("totalTime").textContent = fmt(endAt - startAt);
-    $("questionCard").classList.toggle("hidden", !skill.question);
-    $("questionText").textContent = skill.question || "";
-    renderAnswer();
-    $("checkView").classList.add("hidden");
-    $("resultView").classList.remove("hidden");
-    $("guide").textContent = "점검 결과입니다. 짝과 함께 확인하세요.";
-    window.scrollTo(0, 0);
-  }
-
-  function renderAnswer() {
-    $("qYes").classList.toggle("on", answer === "yes");
-    $("qNo").classList.toggle("on", answer === "no");
-  }
-  $("qYes").onclick = function () { answer = answer === "yes" ? null : "yes"; renderAnswer(); };
-  $("qNo").onclick = function () { answer = answer === "no" ? null : "no"; renderAnswer(); };
-
-  function resetAll() {
-    clearInterval(ticker); ticker = null;
-    marks = skill.steps.map(function () { return null; });
-    startAt = null; endAt = null; answer = null;
-    $("liveTime").textContent = "00:00";
-    $("doer").textContent = swapped ? "짝 2" : "짝 1";
-    $("checker").textContent = swapped ? "짝 1" : "짝 2";
-    $("guide").textContent = "짝이 하는 모습을 보며 단계마다 '했음' 또는 '빠뜨림'을 누르세요. 첫 단추를 누를 때부터 시간을 잽니다.";
-    renderChecklist();
-    $("resultView").classList.add("hidden");
-    $("checkView").classList.remove("hidden");
-    window.scrollTo(0, 0);
-  }
-
-  $("againBtn").onclick = resetAll;
-  $("swapBtn").onclick = function () { swapped = !swapped; resetAll(); };
-  $("backBtn").onclick = function () {
-    $("resultView").classList.add("hidden");
-    $("checkView").classList.remove("hidden");
-    $("guide").textContent = "고칠 단계를 다시 누르세요. 모든 단계가 채워지면 결과가 다시 나옵니다.";
+  $("clearDone").onclick = function () {
+    todos = todos.filter(function (t) { return !t.done; });
+    save(); render();
   };
 
-  /* ---------- 새 술기 / 고치기 ---------- */
-  function openForm(target) {
-    editingId = target ? target.id : null;
-    $("fName").value = target ? target.name : "";
-    $("fSteps").value = target ? target.steps.join("\n") : "";
-    $("fQuestion").value = target ? (target.question || "") : "";
-    $("formError").textContent = "";
-    $("title").textContent = target ? "술기 고치기" : "새 술기";
-    $("guide").textContent = "술기 이름과 단계를 적고 저장을 누르세요. 이 기기에 저장됩니다.";
-    $("mainView").classList.add("hidden");
-    $("formView").classList.remove("hidden");
-    window.scrollTo(0, 0);
-    $("fName").focus();
-  }
-
-  function closeForm() {
-    $("formView").classList.add("hidden");
-    $("mainView").classList.remove("hidden");
-    $("title").textContent = skill.name;
-    resetAll();
-  }
-
-  $("newBtn").onclick = function () { openForm(null); };
-  $("editBtn").onclick = function () { openForm(skill); };
-  $("cancelBtn").onclick = closeForm;
-
-  $("saveBtn").onclick = function () {
-    var name = $("fName").value.trim();
-    var steps = $("fSteps").value.split("\n")
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) { return s; });
-    var question = $("fQuestion").value.trim();
-    if (!name) { $("formError").textContent = "술기 이름을 적어 주세요."; return; }
-    if (!steps.length) { $("formError").textContent = "단계를 한 개 이상 적어 주세요."; return; }
-    if (steps.length > 30) { $("formError").textContent = "단계는 30개까지 적을 수 있습니다."; return; }
-
-    var id;
-    if (editingId) {
-      var s = findSkill(editingId);
-      s.name = name; s.steps = steps; s.question = question;
-      id = s.id;
-    } else {
-      id = "s" + Date.now();
-      store.skills.push({ id: id, name: name, steps: steps, question: question });
-    }
-    save();
-    $("formView").classList.add("hidden");
-    $("mainView").classList.remove("hidden");
-    useSkill(id);
-  };
-
-  $("deleteBtn").onclick = function () {
-    if (store.skills.length < 2) return;
-    if (!confirm("'" + skill.name + "' 술기를 이 기기에서 지울까요?")) return;
-    store.skills = store.skills.filter(function (s) { return s.id !== skill.id; });
-    useSkill(store.skills[0].id);
-  };
-
-  useSkill(store.current);
+  render();
 </script>
 </body>
 </html>
