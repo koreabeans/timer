@@ -85,6 +85,9 @@
   .step-title { display: flex; gap: 10px; align-items: baseline; margin-bottom: 12px; }
   .num { font-size: 15px; font-weight: 700; color: var(--muted); min-width: 1.6em; }
   .name { font-size: 18px; font-weight: 700; }
+  .pic { background: var(--bg); border-radius: 10px; padding: 6px; margin-bottom: 12px; }
+  .pic svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto; }
+  .ar { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
   .choices, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .yes.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .no.on { background: var(--text); border-color: var(--text); color: #fff; }
@@ -122,6 +125,57 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2a6f6b"/>
+    </marker>
+    <g id="hp">
+      <rect x="-18" y="-30" width="8" height="38" rx="4"/>
+      <rect x="-8.5" y="-36" width="8" height="44" rx="4"/>
+      <rect x="1" y="-32" width="8" height="40" rx="4"/>
+      <rect x="10.5" y="-22" width="8" height="30" rx="4"/>
+      <rect x="-4.5" y="-30" width="9" height="32" rx="4.5" transform="translate(-16,24) rotate(-45)"/>
+      <rect x="-18" y="-2" width="36.5" height="38" rx="11"/>
+      <rect x="-13" y="30" width="26" height="20" rx="3"/>
+    </g>
+    <g id="hand">
+      <use href="#hp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
+      <use href="#hp" fill="#fff"/>
+    </g>
+    <g id="f2p">
+      <rect x="-18" y="-30" width="8" height="38" rx="4"/>
+      <rect x="1" y="-32" width="8" height="40" rx="4"/>
+    </g>
+    <g id="f2">
+      <use href="#f2p" fill="#1d2430" stroke="#1d2430" stroke-width="5"/>
+      <use href="#f2p" fill="#fff"/>
+    </g>
+    <g id="fp">
+      <rect x="-18" y="-8" width="36" height="34" rx="10"/>
+      <circle cx="-13.5" cy="-8" r="4.6"/><circle cx="-4.5" cy="-10" r="4.6"/>
+      <circle cx="4.5" cy="-9" r="4.6"/><circle cx="13.5" cy="-6" r="4.4"/>
+      <rect x="-13" y="22" width="26" height="20" rx="3"/>
+    </g>
+    <g id="fist">
+      <use href="#fp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
+      <use href="#fp" fill="#fff"/>
+      <path d="M-9 -9 v10 M0 -10 v10 M9 -8 v10" stroke="#1d2430" stroke-width="1.8"/>
+    </g>
+    <g id="tp">
+      <rect x="-3.2" y="-44" width="6.4" height="46" rx="3.2" transform="rotate(-14)"/>
+      <rect x="-3.2" y="-46" width="6.4" height="48" rx="3.2" transform="rotate(-5)"/>
+      <rect x="-3.2" y="-46" width="6.4" height="48" rx="3.2" transform="rotate(5)"/>
+      <rect x="-3.2" y="-42" width="6.4" height="44" rx="3.2" transform="rotate(14)"/>
+      <rect x="-13" y="-72" width="26" height="36" rx="9"/>
+    </g>
+    <g id="tips">
+      <use href="#tp" fill="#1d2430" stroke="#1d2430" stroke-width="5" stroke-linejoin="round"/>
+      <use href="#tp" fill="#fff"/>
+    </g>
+  </defs>
+</svg>
+
 <div class="wrap">
   <header>
     <div class="sub">보건간호과 술기 짝 점검표</div>
@@ -227,6 +281,37 @@
     question: "30초 이상 문질렀나요?"
   };
 
+  /* 손 씻기 단계 그림: 단계 이름이 같으면 그림이 나옵니다 */
+  var A2 = ' class="ar" marker-start="url(#ah)" marker-end="url(#ah)"';
+  var A1 = ' class="ar" marker-end="url(#ah)"';
+  var PICS = {
+    "손바닥과 손바닥":
+      '<use href="#hand" transform="translate(66,48) rotate(-6) scale(.9)"/>' +
+      '<use href="#hand" transform="translate(94,52) rotate(6) scale(-.9,.9)"/>' +
+      '<path d="M44 103 H116"' + A2 + '/>',
+    "손등과 손바닥":
+      '<use href="#hand" transform="translate(84,52) scale(-.9,.9)"/>' +
+      '<use href="#hand" transform="translate(72,44) rotate(-28) scale(.9)"/>' +
+      '<path d="M140 28 V82"' + A2 + '/>',
+    "손바닥을 마주 대고 손깍지":
+      '<use href="#hand" transform="translate(76,48) scale(.9)"/>' +
+      '<use href="#hand" transform="translate(84,48) scale(-.9,.9)"/>' +
+      '<use href="#f2" transform="translate(76,48) scale(.9)"/>' +
+      '<path d="M46 103 H114"' + A2 + '/>',
+    "손가락을 마주 잡고":
+      '<use href="#fist" transform="translate(80,62) scale(.85)"/>' +
+      '<use href="#fist" transform="translate(84,38) rotate(180) scale(.85)"/>' +
+      '<path d="M126 32 A 24 24 0 0 1 126 80"' + A1 + '/>',
+    "엄지손가락":
+      '<use href="#hand" transform="translate(98,48) scale(.9)"/>' +
+      '<use href="#fist" transform="translate(68,62) rotate(45) scale(.72)"/>' +
+      '<path d="M44 30 A 30 30 0 0 0 40 86"' + A1 + '/>',
+    "손톱 밑":
+      '<use href="#hand" transform="translate(66,50) scale(.9)"/>' +
+      '<use href="#tips" transform="translate(70,66) rotate(35) scale(.8)"/>' +
+      '<path d="M132 76 A 14 14 0 1 1 118 62"' + A1 + '/>'
+  };
+
   var $ = function (id) { return document.getElementById(id); };
   var store = load();
   var skill, marks, startAt, endAt, answer, ticker = null, swapped = false, editingId = null;
@@ -300,7 +385,14 @@
         b.onclick = function () { mark(i, pair[0]); };
         ch.appendChild(b);
       });
-      li.appendChild(title); li.appendChild(ch);
+      li.appendChild(title);
+      if (PICS[name]) {
+        var pic = document.createElement("div");
+        pic.className = "pic";
+        pic.innerHTML = '<svg viewBox="0 0 160 110" role="img" aria-label="' + name + ' 그림">' + PICS[name] + '</svg>';
+        li.appendChild(pic);
+      }
+      li.appendChild(ch);
       list.appendChild(li);
     });
     $("title").textContent = skill.name;
